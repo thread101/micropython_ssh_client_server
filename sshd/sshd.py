@@ -3,8 +3,8 @@ import socket
 import json
 
 class sshD(shell):
-    def __init__(self, port: int=22, home="/"):
-        super().__init__(home)
+    def __init__(self, port: int=22):
+        super().__init__()
         assert self.env.INTERFACE.isconnected(), "No interface connected"
         s = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
         s.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
@@ -49,8 +49,11 @@ class sshD(shell):
             try:
                 client, addr = self.sock.accept()
                 print(f"connection from {addr[0]}:{addr[1]}")
+                user = client.recv(1024).decode('utf-8').strip()
+                if len(user) == 0: continue
+                print(f"ssh login for {user}")
                 self.client = client
-                super().run()
+                super().run(user)
             except Exception as e:
                 print(f"Exception {e}")
             except KeyboardInterrupt:
@@ -67,4 +70,4 @@ class sshD(shell):
 
 
 if __name__ == "__main__":
-    sshD(home="/var").run()
+    sshD(port=22).run()

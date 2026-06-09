@@ -3,9 +3,9 @@ import socket
 import json
 
 class usshD(shell):
-    def __init__(self, port: int=22, home: str="/"):
+    def __init__(self, port: int=22):
         assert type(port) == int and port in range(0, 65535), "Port must be an integer in the range (0:65535)"
-        super().__init__(home)
+        super().__init__()
         self.client = None
         self.sock = None 
         self.port = port

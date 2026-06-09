@@ -2,13 +2,20 @@ import socket
 import threading
 import os
 import time
+import sys
 
-ip = "192.168.100.10"
-port = 22
+try:
+    user, ip = sys.argv[1].split("@")
+    try: port = int(sys.argv[2])
+    except: port = 22
+except Exception:
+    print(f"\x1b[31;1m\aUsage: {sys.argv[0]} [user]@[ip] [ |port]\x1b[0m")
+    exit(1)
+
 
 s = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
 s.connect((ip, port))
-
+s.send(user.encode('utf-8'))
 running = True
 
 def read_loop():
@@ -21,6 +28,7 @@ def read_loop():
             print(f"\nerror (recv) {e}")
             break
         print(data, flush=True, end="")
+        if data.strip() == 'exit': break
     if running:
         print("\nsession ended")
         running = False
@@ -36,7 +44,6 @@ while running:
     except Exception as e:
         print(f"\nerror (send) {e}")
         break
-    if inp == "exit": break
 
 if running:
     print("waiting for read thread")
